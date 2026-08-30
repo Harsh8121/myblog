@@ -19,26 +19,26 @@ const api = async (path, opts = {}, token) => {
   return d;
 };
 
-// Preset default articles to populate the feed
+// Preset sample articles
 const DEFAULT_STORIES = [
   {
     _id: 'default-1',
-    title: 'The Art of Purposeful Software Architecture',
-    content: 'Building scalable systems requires more than just clean code; it demands an understanding of trade-offs, modularity, and pragmatic engineering. When systems evolve, keeping architectural boundaries distinct prevents technical debt from mounting.',
+    title: 'Architecting Scalable Modern Web Applications',
+    content: 'Building robust software systems requires balancing clean architecture, maintainability, and micro-interactions. Keeping component boundaries distinct prevents tech debt from slowing down product iteration.',
     createdAt: new Date('2026-08-28').toISOString(),
     author: { _id: 'admin-1', name: 'Alex Rivera' }
   },
   {
     _id: 'default-2',
-    title: 'Designing Interfaces with Intent and Flow',
-    content: 'Modern design is invisible when executed thoughtfully. Great user experiences remove cognitive load, prioritize scannability, and establish seamless visual hierarchies across responsive layouts.',
+    title: 'Designing User Interfaces with Intent & Precision',
+    content: 'Great UI design removes cognitive friction. Modern typography hierarchy, deliberate spacing, and intuitive feedback loops elevate regular user workflows into seamless experiences.',
     createdAt: new Date('2026-08-29').toISOString(),
     author: { _id: 'admin-2', name: 'Sophia Chen' }
   },
   {
     _id: 'default-3',
-    title: 'Exploring the Frontiers of Machine Intelligence',
-    content: 'Machine learning workflows are rapidly shifting from isolated experiments into high-throughput production systems. Understanding predictive evaluation metrics and continuous data drift monitoring remains foundational.',
+    title: 'Navigating Next-Gen Software Engineering Patterns',
+    content: 'From reactive states to edge deployments, web development patterns continue to evolve. Building performant, user-centric web tools requires deliberate testing and lightweight foundations.',
     createdAt: new Date('2026-08-30').toISOString(),
     author: { _id: 'admin-3', name: 'Devon Vance' }
   }
@@ -49,13 +49,13 @@ function Layout({ children }) {
   return (
     <>
       <header>
-        <Link className="brand" to="/">inkwell<span>.</span></Link>
+        <Link className="brand" to="/">MyBlog<span>.</span></Link>
         <nav>
           {user && (
             <>
-              <Link to="/">Discover</Link>
-              <Link to="/mine">My stories</Link>
-              <Link className="write" to="/write">✦ Write</Link>
+              <Link to="/">Feed</Link>
+              <Link to="/mine">My Stories</Link>
+              <Link className="write" to="/write">✦ Write Post</Link>
               <button onClick={logout}>Sign out</button>
             </>
           )}
@@ -96,17 +96,17 @@ function AuthPage({ register = false }) {
 
   return (
     <main className="auth">
-      <Link className="brand" to="/">inkwell<span>.</span></Link>
+      <Link className="brand" to="/">MyBlog<span>.</span></Link>
       <section>
-        <p className="eyebrow">{register ? 'START YOUR JOURNEY' : 'WELCOME BACK'}</p>
-        <h1>{register ? 'A place for your ideas.' : 'Your next great read awaits.'}</h1>
-        <p className="muted">{register ? 'Join a community that writes with intention.' : 'Sign in to continue reading and writing.'}</p>
+        <p className="eyebrow">{register ? 'GET STARTED' : 'WELCOME BACK'}</p>
+        <h1>{register ? 'Create your platform account.' : 'Sign in to your feed.'}</h1>
+        <p className="muted">{register ? 'Join fellow developers, designers, and creators sharing insights.' : 'Enter your credentials to manage your stories and drafts.'}</p>
         
         <form onSubmit={submit}>
           {register && (
             <label>
               Full Name
-              <input name="name" placeholder="Your name" value={form.name} onChange={set} required />
+              <input name="name" placeholder="John Doe" value={form.name} onChange={set} required />
             </label>
           )}
           <label>
@@ -125,13 +125,13 @@ function AuthPage({ register = false }) {
           )}
           {error && <p className="error">{error}</p>}
           <button className="primary" disabled={busy}>
-            {busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}
+            {busy ? 'Please wait…' : register ? 'Create Account' : 'Sign In'}
           </button>
         </form>
 
         <p className="switch">
-          {register ? 'Already have an account?' : 'New to Inkwell?'} 
-          <Link to={register ? '/login' : '/register'}>{register ? 'Sign in' : 'Create an account'}</Link>
+          {register ? 'Already registered?' : 'New to MyBlog?'} 
+          <Link to={register ? '/login' : '/register'}>{register ? 'Sign In' : 'Create an account'}</Link>
         </p>
       </section>
     </main>
@@ -149,7 +149,6 @@ function Home({ mine = false }) {
     api(mine ? '/blogs/mine' : '/blogs', {}, token)
       .then(x => {
         const fetched = x.blogs || [];
-        // If Discover feed has no database items, load defaults
         if (!mine && fetched.length === 0) {
           setBlogs(DEFAULT_STORIES);
         } else {
@@ -157,7 +156,6 @@ function Home({ mine = false }) {
         }
       })
       .catch(() => {
-        // Fallback gracefully to default stories on connection issue
         if (!mine) setBlogs(DEFAULT_STORIES);
       })
       .finally(() => setLoading(false));
@@ -168,11 +166,11 @@ function Home({ mine = false }) {
       <main className="page">
         <div className="hero">
           <div>
-            <p className="eyebrow">{mine ? 'YOUR COLLECTION' : 'THE DAILY EDIT'}</p>
-            <h1>{mine ? 'Stories you’ve made.' : 'Thoughtful writing, one story at a time.'}</h1>
-            <p>{mine ? 'Manage and revisit the ideas you’ve shared with the world.' : 'A calm corner of the internet for curious minds and meaningful ideas.'}</p>
+            <p className="eyebrow">{mine ? 'YOUR REPOSITORY' : 'EXPLORE & DISCOVER'}</p>
+            <h1>{mine ? 'Your Published Stories' : 'Insights, Stories & Engineering Notes'}</h1>
+            <p>{mine ? 'Review, update, and manage your written stories.' : 'A modern editorial space designed for thoughtful writing and technical discourse.'}</p>
           </div>
-          <Link className="primary herocta" to="/write">Write a story <b>→</b></Link>
+          <Link className="primary herocta" to="/write">Write a post <b>→</b></Link>
         </div>
 
         {error && <p className="error">{error}</p>}
@@ -184,7 +182,7 @@ function Home({ mine = false }) {
             {blogs.map(b => (
               <article className="card" key={b._id}>
                 <div className="cardtop">
-                  <span>ESSAY</span>
+                  <span>ARTICLE</span>
                   <time>{new Date(b.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}</time>
                 </div>
                 <Link to={'/post/' + b._id}>
@@ -194,16 +192,16 @@ function Home({ mine = false }) {
                 <div className="byline">
                   <div className="avatar">{b.author?.name?.[0] || 'U'}</div>
                   <span>By <strong>{b.author?.name || 'Anonymous'}</strong></span>
-                  {String(b.author?._id) === user?.id && <em>Your story</em>}
+                  {String(b.author?._id) === user?.id && <em>Author</em>}
                 </div>
               </article>
             ))}
           </div>
         ) : (
           <div className="empty">
-            <h2>No stories yet.</h2>
-            <p>Be the first to put an idea into words.</p>
-            <Link className="primary" to="/write">Start writing</Link>
+            <h2>No posts found.</h2>
+            <p>Publish your first thought or development journey here.</p>
+            <Link className="primary" to="/write">Create Post</Link>
           </div>
         )}
       </main>
@@ -252,27 +250,27 @@ function Editor() {
   return (
     <Layout>
       <main className="editor">
-        <p className="eyebrow">{id ? 'REFINE YOUR STORY' : 'NEW STORY'}</p>
-        <h1>{id ? 'Edit your draft' : 'Make something worth reading.'}</h1>
+        <p className="eyebrow">{id ? 'EDIT POST' : 'DRAFTING STUDIO'}</p>
+        <h1>{id ? 'Refine your article' : 'Craft an engaging story.'}</h1>
         <form onSubmit={submit}>
           <input
             className="titleinput"
-            placeholder="A clear, compelling title"
+            placeholder="Enter an informative title..."
             value={form.title}
             onChange={e => setForm({ ...form, title: e.target.value })}
             required
           />
           <textarea
-            placeholder="Begin writing here…"
+            placeholder="Share your thoughts, code explanations, or tutorials here..."
             value={form.content}
             onChange={e => setForm({ ...form, content: e.target.value })}
             required
           />
           {error && <p className="error">{error}</p>}
           <div className="editorfoot">
-            <span>Your story is ready when you are.</span>
+            <span>Clean formatting saves automatically on submission.</span>
             <button className="primary" disabled={busy}>
-              {busy ? 'Saving…' : id ? 'Save changes' : 'Publish story'} →
+              {busy ? 'Saving…' : id ? 'Update Post' : 'Publish Post'} →
             </button>
           </div>
         </form>
@@ -300,7 +298,7 @@ function Post() {
   }, [id, token]);
 
   async function del() {
-    if (confirm('Delete this story permanently?')) {
+    if (confirm('Are you sure you want to delete this post?')) {
       try {
         if (!id.startsWith('default')) {
           await api('/blogs/' + id, { method: 'DELETE' }, token);
@@ -313,15 +311,15 @@ function Post() {
   }
 
   if (error) return <Layout><main className="page"><p className="error">{error}</p></main></Layout>;
-  if (!blog) return <Layout><main className="page loading">Loading story…</main></Layout>;
+  if (!blog) return <Layout><main className="page loading">Loading article…</main></Layout>;
 
   let own = String(blog.author?._id) === user?.id;
 
   return (
     <Layout>
       <main className="post">
-        <Link className="back" to="/">← All stories</Link>
-        <p className="eyebrow">ESSAY · {new Date(blog.createdAt).toLocaleDateString('en-IN', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+        <Link className="back" to="/">← Back to feed</Link>
+        <p className="eyebrow">ARTICLE · {new Date(blog.createdAt).toLocaleDateString('en-IN', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
         <h1>{blog.title}</h1>
         <div className="postby">
           <div className="avatar">{blog.author?.name?.[0] || 'U'}</div>
@@ -348,13 +346,13 @@ function Post() {
 }
 
 function App() {
-  let [state, setState] = useState(() => JSON.parse(localStorage.getItem('inkwell-session') || 'null'));
+  let [state, setState] = useState(() => JSON.parse(localStorage.getItem('myblog-session') || 'null'));
   let setSession = x => {
-    localStorage.setItem('inkwell-session', JSON.stringify(x));
+    localStorage.setItem('myblog-session', JSON.stringify(x));
     setState(x);
   };
   let logout = () => {
-    localStorage.removeItem('inkwell-session');
+    localStorage.removeItem('myblog-session');
     setState(null);
   };
 
